@@ -1,0 +1,23 @@
+[package]
+name = "dripvault"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Pro-rata SOL redemption vault: burn tokens, receive your share of the vault. No admin, no withdraw."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = { version = "0.12", default-features = false, features = ["cpi"] }
+pinocchio-system = "0.7"
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+solana-address = { version = "2", features = ["curve25519"] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"
+panic = "abort"

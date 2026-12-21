@@ -1,0 +1,10 @@
+{
+  "name": "Dripvault",
+  "symbol": "DRPV",
+  "description": "Every trade drips into the vault. Every holder can redeem their share. 60% of creator fees flow into an on-chain SOL vault that no one can withdraw from; burn DRPV at any time to receive your pro-rata share. Fixed supply, no admin keys.",
+  "image": "https://dripvault-sol.github.io/assets/logo.png",
+  "showName": true,
+  "createdOn": "https://pump.fun",
+  "website": "https://dripvault-sol.github.io",
+  "twitter": "https://x.com/DripvaultSOL"
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dripvault ($DRPV): every trade drips into the vault</title>
+<meta name="description" content="A Solana token with an on-chain SOL vault filled by trading fees. Burn DRPV at any time to receive your share. No admin keys, fixed supply.">
+<meta property="og:title" content="Dripvault ($DRPV)">
+<meta property="og:description" content="Every trade drips into the vault. Every holder can redeem their share.">
+<meta property="og:image" content="assets/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="assets/logo.png" alt="" width="36" height="36"><span>Dripvault</span></a>
+  <nav><a href="#how">How it works</a><a href="#redeem">Redeem</a><a href="#verify">Verify</a><a href="#risks">Risks</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <h1>Every trade drips into the vault.<br><span>Every holder can draw their share.</span></h1>
+    <p class="lead">$DRPV is a fixed-supply Solana token launched on pump.fun. 60% of its creator fees flow into an on-chain SOL vault that nobody can withdraw from. Burn your tokens at any time and the vault program pays your share in the same transaction.</p>
+    <div class="ca" id="caBox">
+      <span class="label">Contract</span>
+      <code id="ca">launching soon</code>
+      <button id="copyCa" class="ghost" hidden>Copy</button>
+    </div>
+    <div class="cta" id="cta">
+      <a id="buyPump" class="btn" href="#" target="_blank" rel="noopener" hidden>Buy on pump.fun</a>
+      <a id="buyJup" class="btn alt" href="#" target="_blank" rel="noopener" hidden>Trade on Jupiter</a>
+      <a class="btn alt" href="#redeem">Redeem</a>
+    </div>
+  </div>
+  <img class="hero-logo" src="assets/logo.png" alt="Dripvault logo" width="220" height="220">
+</section>
+
+<section class="stats" aria-label="Live vault numbers">
+  <div class="stat"><span class="k">Vault</span><span class="v" id="sVault">–</span><span class="s" id="sVaultUsd"></span></div>
+  <div class="stat"><span class="k">Supply</span><span class="v" id="sSupply">–</span><span class="s" id="sBurned"></span></div>
+  <div class="stat"><span class="k">Vault value per 1M tokens</span><span class="v" id="sNav">–</span><span class="s" id="sNavUsd"></span></div>
+  <div class="stat"><span class="k">Market price per 1M tokens</span><span class="v" id="sPrice">–</span><span class="s" id="sRatio"></span></div>
+</section>
+<p class="note center" id="updated">Read live from Solana. Nothing on this page is a promise of price.</p>
+
+<section id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Trades pay a creator fee.</b> pump.fun charges 0.30% of every trade as a creator fee, on the bonding curve and on PumpSwap after graduation.</li>
+    <li><b>60% goes to the vault, locked.</b> At launch the fee split was set to 60% vault, 25% development, 10% emergency reserve and 5% audit fund. pump.fun lets the creator set this split only once, so we can no longer change it. pump.fun's own platform admins keep their platform-level powers.</li>
+    <li><b>The vault only pays out by redemption.</b> The vault is an address of an immutable program that has a single instruction: burn tokens, receive <i>vault × your tokens ÷ supply</i>, minus 1%. There is no admin, no withdraw and no upgrade key.</li>
+    <li><b>Redemptions and burns help remaining holders.</b> The 1% fee stays in the vault, and buybacks burn supply, so the vault value of every remaining token goes up. It never goes down because of a redemption.</li>
+  </ol>
+  <div class="split">
+    <div style="flex:60" class="bar vault">Vault 60%</div>
+    <div style="flex:25" class="bar dev">Dev 25%</div>
+    <div style="flex:10" class="bar em" title="Emergency 10%">Emerg. 10%</div>
+    <div style="flex:5" class="bar au" title="Audit 5%">5%</div>
+  </div>
+</section>
+
+<section id="redeem" class="card">
+  <h2>Redeem</h2>
+  <p>Burn DRPV, receive SOL from the vault in the same transaction. If anything fails, nothing happens: your tokens stay yours.</p>
+  <div class="redeem">
+    <button id="connect" class="btn">Connect wallet</button>
+    <div id="rForm" hidden>
+      <p class="mono" id="rWallet"></p>
+      <p>You hold <b id="rBal">–</b> DRPV.</p>
+      <label>Tokens to redeem <input id="rAmt" type="number" min="0" step="any" inputmode="decimal"></label>
+      <button id="rMax" class="ghost">Max</button>
+      <p>You receive <b id="rOut">–</b> SOL <span class="note" id="rCmp"></span></p>
+      <button id="rGo" class="btn" disabled>Burn and redeem</button>
+      <p id="rMsg" class="note"></p>
+    </div>
+  </div>
+  <p class="note">Selling on the market usually pays more than redeeming. The vault is a floor that grows, not the price. The page compares both for you.</p>
+</section>
+
+<section id="verify">
+  <h2>Verify everything</h2>
+  <table class="addr">
+    <tbody id="addrRows"></tbody>
+  </table>
+  <p>The vault program's source code, build instructions and test suite are public<span id="ghLink"></span>. Its on-chain bytes hash to <code id="sha" class="wrap"></code>. Anyone can check this with <code>solana program dump &lt;program&gt; out.so &amp;&amp; sha256sum out.so</code>. The upgrade authority is set to none, so nobody can change the program.</p>
+</section>
+
+<section id="risks" class="card warn">
+  <h2>Risks: read before buying</h2>
+  <ul>
+    <li><b>Not a peg and not a guarantee.</b> The market price can be far above the vault value per token, and it can fall to it. The vault only grows from real trading fees, revenue and burns.</li>
+    <li><b>The vault value is in SOL.</b> Its dollar value moves with the SOL price.</li>
+    <li><b>Every token shares the vault</b>, including tokens still in the bonding curve or the PumpSwap pool. Whoever buys them gets the same right.</li>
+    <li><b>Smart contract risk.</b> The program is small, tested and immutable, but it has not been externally audited yet. 5% of fees go to an audit fund for that.</li>
+    <li><b>Anonymous team.</b> The design does not require trusting us with the vault, but the development treasury is ours to spend on the project.</li>
+    <li>Buybacks are made from development surplus, when there is one, and are published with transaction links. They are never promised.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <span>Dripvault ($DRPV) · fixed supply 1,000,000,000 · mint and freeze authority revoked by pump.fun</span>
+  <span id="xLink"></span>
+</footer>
+<script type="module" src="assets/app.mjs"></script>
+</body>
+</html>
